@@ -3,6 +3,7 @@
 namespace LBausch\CephRadosgwAdmin;
 
 use GuzzleHttp\ClientInterface;
+use GuzzleHttp\RequestOptions;
 use Psr\Http\Message\ResponseInterface;
 
 class ApiRequest
@@ -12,26 +13,47 @@ class ApiRequest
      */
     protected ClientInterface $httpClient;
 
-    protected function __construct(ClientInterface $httpClient)
+    /**
+     * Headers sent with every request.
+     *
+     * @var array<string, mixed>
+     */
+    protected array $headers;
+
+    /**
+     * Constructor.
+     *
+     * @param array<string, mixed> $headers
+     */
+    protected function __construct(ClientInterface $httpClient, array $headers = [])
     {
         $this->httpClient = $httpClient;
+        $this->headers = $headers;
     }
 
     /**
      * Factory method.
+     *
+     * @param array<string, mixed> $headers
      */
-    public static function make(ClientInterface $httpClient): self
+    public static function make(ClientInterface $httpClient, array $headers = []): self
     {
-        return new self($httpClient);
+        return new self($httpClient, $headers);
     }
 
     /**
      * Perform request, wrapper around Guzzle.
      *
+     * Headers are passed as request option instead of relying on the client defaults,
+     * since Guzzle applies default headers only after the request was created
+     * and thus would not override the Host header derived from the URI.
+     *
      * @param array<mixed, mixed> $options
      */
     public function request(string $method, string $uri, array $options = []): ResponseInterface
     {
+        $options[RequestOptions::HEADERS] = array_merge($this->headers, $options[RequestOptions::HEADERS] ?? []);
+
         return $this->httpClient->request($method, $uri, $options);
     }
 
