@@ -91,6 +91,14 @@ class Client
     }
 
     /**
+     * Get configuration.
+     */
+    public function getConfig(): Config
+    {
+        return $this->config;
+    }
+
+    /**
      * Get S3 client.
      *
      * @param array<mixed, mixed> $options

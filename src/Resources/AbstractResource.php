@@ -20,7 +20,7 @@ abstract class AbstractResource implements ResourceContract
 
     final public function __construct(Client $client)
     {
-        $this->api = ApiRequest::make($client->getHttpClient());
+        $this->api = ApiRequest::make($client->getHttpClient(), $client->getConfig()->get('httpClientHeaders', []));
     }
 
     /**
